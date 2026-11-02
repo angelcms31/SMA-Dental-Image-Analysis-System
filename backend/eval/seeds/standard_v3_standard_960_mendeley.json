@@ -1,0 +1,82 @@
+{
+  "weights": "runs_yolo/v3_standard_960/weights/best.pt",
+  "data": "C:/Users/danju/ds_standard/test_mendeley.yaml",
+  "n_images": 30,
+  "imgsz": 960,
+  "val": {
+    "per_class": {
+      "Impacted": {
+        "P": 0.6813723428706274,
+        "R": 0.8863636363636364,
+        "mAP50": 0.8512371695139571,
+        "mAP50_95": 0.48503422558394
+      },
+      "Caries": {
+        "P": 0.2667844951572075,
+        "R": 0.29411764705882354,
+        "mAP50": 0.20888026490199058,
+        "mAP50_95": 0.11480127119818098
+      }
+    },
+    "mAP50": 0.5300587172079738,
+    "mAP50_95": 0.2999177483910605
+  },
+  "app_operating_point_conf0_25": {
+    "Impacted": {
+      "tp": 38,
+      "fp": 16,
+      "fn": 6,
+      "gt_boxes": 44,
+      "precision": 0.7037037037037037,
+      "recall": 0.8636363636363636,
+      "f1": 0.7755102040816326,
+      "shown_conf_p10_p50_p90": [
+        0.348,
+        0.788,
+        0.91
+      ]
+    },
+    "Caries": {
+      "tp": 5,
+      "fp": 13,
+      "fn": 29,
+      "gt_boxes": 34,
+      "precision": 0.2777777777777778,
+      "recall": 0.14705882352941177,
+      "f1": 0.1923076923076923,
+      "shown_conf_p10_p50_p90": [
+        0.29,
+        0.331,
+        0.427
+      ]
+    },
+    "Periapical Lesion": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 0,
+      "gt_boxes": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "shown_conf_p10_p50_p90": [
+        0.403,
+        0.429,
+        0.456
+      ]
+    },
+    "Deep Caries": {
+      "tp": 0,
+      "fp": 6,
+      "fn": 0,
+      "gt_boxes": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "shown_conf_p10_p50_p90": [
+        0.385,
+        0.432,
+        0.553
+      ]
+    }
+  }
+}
