@@ -1,0 +1,109 @@
+Appendix C data validation
+Date: 2026-11-19 04:00:20 +0800
+Commit: 0d38526 (branch mainv2); backend/sma_algorithms.py unmodified: yes
+Python: Python 3.14.6; NumPy: 2.5.1
+Command: python -m pytest backend/tests -v
+DP vs exhaustive search: test_dp_optimum_is_global (exhaustive grid over all 0<=t1<=t2<=255 for d = 2; DP bound checked against 3000 random vectors for d = 1, 2, 4; 20 Mendeley histograms + 5 synthetic histograms)
+==================================================================
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Analyn\AppData\Local\Python\pythoncore-3.14-64\python.exe
+rootdir: C:\Users\Analyn\Documents\GitHub\SMA-Dental-Image-Analysis-System
+plugins: anyio-4.14.2
+collecting ... collected 11 items
+
+backend/tests/test_sma_algorithms.py::test_table_matches_scalar_fitness PASSED [  9%]
+backend/tests/test_sma_algorithms.py::test_table_evaluate_one_and_sorted_flag PASSED [ 18%]
+backend/tests/test_sma_algorithms.py::test_dp_optimum_is_global PASSED   [ 27%]
+backend/tests/test_sma_algorithms.py::test_histogram_prob_bincount_matches_histogram PASSED [ 36%]
+backend/tests/test_sma_algorithms.py::test_legacy_algorithms_unchanged_against_frozen_reference FAILED [ 45%]
+backend/tests/test_sma_algorithms.py::test_fast_and_legacy_fitness_paths_agree PASSED [ 54%]
+backend/tests/test_sma_algorithms.py::test_v2_output_schema_validity_and_determinism PASSED [ 63%]
+backend/tests/test_sma_algorithms.py::test_v2_all_component_switches_run FAILED [ 72%]
+backend/tests/test_sma_algorithms.py::test_v2_local_polish_never_decreases_fitness PASSED [ 81%]
+backend/tests/test_sma_algorithms.py::test_initialization_strata_properties PASSED [ 90%]
+backend/tests/test_sma_algorithms.py::test_v2_beats_or_matches_v1_on_reference_set PASSED [100%]
+
+================================== FAILURES ===================================
+__________ test_legacy_algorithms_unchanged_against_frozen_reference __________
+
+ref = {'probs': array([[0.02392407, 0.00271312, 0.00268866, ..., 0.0013803 , 0.00125752,
+        0.01977933],
+       [0.    ...    [ 45,  94, 145, 194],
+       [ 59, 106, 152, 198],
+       [ 61, 110, 158, 205],
+       [ 65, 113, 162, 205]]), ...}
+
+    def test_legacy_algorithms_unchanged_against_frozen_reference(ref):
+        N, T, d, seed = ref["params"]
+        n_same_s = n_same_e = 0
+        for i, prob in enumerate(ref["probs"]):
+            r1 = sa.standard_sma(prob, d=d, N=N, T=T, lb=0, ub=255, seed=seed)     # fast path (default)
+            r2 = sa.enhanced_sma(prob, d=d, N=N, T=T, lb=0, ub=255, seed=seed)
+            n_same_s += r1["thresholds"] == list(ref["sma_thr"][i])
+            n_same_e += r2["thresholds"] == list(ref["esma_thr"][i])
+            assert abs(r1["fitness"] - ref["sma_fit"][i]) < 1e-9
+>           assert abs(r2["fitness"] - ref["esma_fit"][i]) < 1e-9
+E           assert np.float64(0.003777315466070519) < 1e-09
+E            +  where np.float64(0.003777315466070519) = abs((18.282186370354303 - np.float64(18.278409054888233)))
+
+backend\tests\test_sma_algorithms.py:121: AssertionError
+_____________________ test_v2_all_component_switches_run ______________________
+
+ref = {'probs': array([[0.02392407, 0.00271312, 0.00268866, ..., 0.0013803 , 0.00125752,
+        0.01977933],
+       [0.    ...    [ 45,  94, 145, 194],
+       [ 59, 106, 152, 198],
+       [ 61, 110, 158, 205],
+       [ 65, 113, 162, 205]]), ...}
+
+    def test_v2_all_component_switches_run(ref):
+        N, T, d, seed = ref["params"]
+        prob = ref["probs"][3]
+        variants = [
+            dict(canonical=False), dict(init="strata"), dict(init="uniform"), dict(leader_mode="centroid"),
+            dict(weight_mode="fitness"), dict(weight_mode="advantage"), dict(explore_channel=False),
+            dict(contract_mode="geom"), dict(pd_scope="all"), dict(k=1), dict(k=5), dict(k=100),
+            dict(local_refine=True), dict(record_history=True), dict(delta=0.0, gamma=0.0),
+        ]
+        for kw in variants:
+            r = sa.enhanced_sma(prob, d=d, N=N, T=20, lb=0, ub=255, seed=seed, **kw)
+>           _check_result(r, prob, d, 20)
+
+backend\tests\test_sma_algorithms.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+r = {'thresholds': [49, 97, 147, 198], 'fitness': 19.42053129094018, 'convergence': [18.859482103148565, 18.99516621913520...431366660567, 19.139313143808838, 19.26037384386099, 19.26037384386099, ...], 'runtime_sec': 0.010350300000027346, ...}
+prob = array([0.00708123, 0.00134318, 0.00134725, 0.00135564, 0.00154081,
+       0.00161053, 0.00149338, 0.00174204, 0.001871...0164286, 0.00169676, 0.00162538,
+       0.00151734, 0.00161244, 0.00150776, 0.00144403, 0.00122293,
+       0.01332043])
+d = 4, T = 20
+
+    def _check_result(r, prob, d, T):
+        assert set(["thresholds", "fitness", "convergence", "runtime_sec", "iterations_used"]) <= set(r)
+        thr = r["thresholds"]
+        assert len(thr) == d and thr == sorted(thr)
+        assert all(isinstance(t, int) and 0 <= t <= 255 for t in thr)
+        assert abs(sa.kapurs_entropy_fitness(thr, prob) - r["fitness"]) < 1e-9   # reported fitness is real
+        conv = np.array(r["convergence"])
+        assert len(conv) == r["iterations_used"] + 1
+        assert np.all(np.diff(conv) >= 0)                                        # best-so-far is monotone
+>       assert abs(conv[-1] - r["fitness"]) < 1e-9
+E       assert np.float64(0.00959087955607174) < 1e-09
+E        +  where np.float64(0.00959087955607174) = abs((np.float64(19.410940411384107) - 19.42053129094018))
+
+backend\tests\test_sma_algorithms.py:154: AssertionError
+============================== warnings summary ===============================
+..\..\..\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\Analyn\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED backend/tests/test_sma_algorithms.py::test_legacy_algorithms_unchanged_against_frozen_reference
+FAILED backend/tests/test_sma_algorithms.py::test_v2_all_component_switches_run
+=================== 2 failed, 9 passed, 1 warning in 7.22s ====================
+pytest exit code: 1
