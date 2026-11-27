@@ -25,6 +25,8 @@ yolo_dataset/
 yolo_esma_test/
 mendeley_label_check/
 yolo_dataset_v2/
+yolo_dataset_v3/
+yolo_dataset_v*.zip
 
 # ===== Trained models / weights (large binary files) =====
 models/

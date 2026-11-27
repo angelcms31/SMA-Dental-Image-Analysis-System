@@ -129,7 +129,8 @@ export default function OpgAnalyzer({ onNavigate }: { onNavigate: Navigate }) {
     yoloFormData.append('iou', '0.35');
     yoloFormData.append('use_esma', 'true');
     yoloFormData.append('sma_algorithm', 'enhanced_v2');
-    yoloFormData.append('weights_path', 'runs_yolo/train_v2_mendeley/weights/best.pt');
+    // Trained on DENTEX + Mendeley + PanoraDent, all ESMA (enhanced_v2) preprocessed
+    yoloFormData.append('weights_path', 'runs_yolo/train_v3_panoradent/weights/best.pt');
 
     const [metricsRes, yoloRes] = await Promise.all([
       axios.post<AnalyzeResult>(`${API_BASE}/analyze/enhanced/`, formData, {
